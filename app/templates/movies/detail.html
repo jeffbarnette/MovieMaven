@@ -1,0 +1,290 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ movie.title }}{% endblock %}
+
+{% block extra_css %}
+{% if trailer %}
+<link href="https://vjs.zencdn.net/7.20.3/video-js.css" rel="stylesheet" />
+{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="movie-detail-page">
+    <div class="back-link">
+        <a href="{{ url_for('movie.list_movies') }}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Back to Movies
+        </a>
+    </div>
+    <div class="movie-detail">
+        <div class="poster-container">
+            <div class="movie-poster">
+                {% if movie.poster_path %}
+                <img src="https://image.tmdb.org/t/p/w500{{ movie.poster_path }}" alt="{{ movie.title }} poster">
+                {% else %}
+                <div class="no-poster large">
+                    <i class="fas fa-film fa-4x"></i>
+                    <span>No poster available</span>
+                </div>
+                {% endif %}
+            </div>
+            
+            {% if movie.imdb_id %}
+            <div class="external-links poster-links">
+                <a href="https://www.imdb.com/title/{{ movie.imdb_id }}" class="btn btn-outline" target="_blank">
+                    <i class="fab fa-imdb"></i> View on IMDb
+                </a>
+                
+                {% if movie.homepage %}
+                <a href="{{ movie.homepage }}" class="btn btn-outline" target="_blank">
+                    <i class="fas fa-external-link-alt"></i> Official Website
+                </a>
+                {% endif %}
+                
+                {% if trailer %}
+                <a href="#" class="btn btn-outline view-trailer-btn">
+                    <i class="fas fa-play-circle"></i> View Trailer
+                </a>
+                {% endif %}
+            </div>
+            {% endif %}
+        </div>
+        
+        <div class="movie-info">
+            <h1>{{ movie.title }}</h1>
+            {% if movie.tagline %}
+            <p class="tagline">"{{ movie.tagline }}"</p>
+            {% endif %}
+            
+            <div class="movie-meta">
+                {% if movie.release_date %}
+                <div class="movie-meta-item">
+                    <i class="far fa-calendar"></i>
+                    {{ movie.release_date.year }}
+                </div>
+                {% endif %}
+                
+                {% if movie.duration %}
+                <div class="movie-meta-item">
+                    <i class="far fa-clock"></i>
+                    {{ movie.duration }} min
+                </div>
+                {% endif %}
+                
+                {% if movie.certificate %}
+                <div class="movie-meta-item">
+                    <i class="fas fa-certificate"></i>
+                    {{ movie.certificate }}
+                </div>
+                {% endif %}
+                
+                {% if movie.tmdb_rating %}
+                <div class="movie-meta-item">
+                    <i class="fas fa-star"></i>
+                    {{ movie.tmdb_rating|round(1) }}/10
+                </div>
+                {% endif %}
+                
+                {% if movie.budget and movie.budget > 0 %}
+                <div class="movie-meta-item">
+                    <i class="fas fa-dollar-sign"></i>
+                    ${{ '{:,}'.format(movie.budget) }}
+                </div>
+                {% endif %}
+            </div>
+            
+            {% if movie.overview %}
+            <div class="movie-overview">
+                <h3>Overview</h3>
+                <p>{{ movie.overview }}</p>
+            </div>
+            {% endif %}
+            
+            {% if movie.directors.count() > 0 %}
+            <div class="director">
+                <h3>Director</h3>
+                <div class="badges">
+                    {% for director in movie.directors %}
+                    <a href="{{ url_for('director.director_detail', id=director.id) }}" class="badge" target="_blank">
+                        <i class="fas fa-bullhorn"></i> {{ director.name }}
+                    </a>
+                    {% endfor %}
+                </div>
+            </div>
+            <div class="section-spacer"></div>
+            {% endif %}
+            
+            {% if movie.genres.count() > 0 %}
+            <div class="genres">
+                <h3>Genres</h3>
+                <div class="badges">
+                    {% for genre in movie.genres %}
+                    <a href="{{ url_for('genre.genre_detail', id=genre.id) }}" class="badge">{{ genre.name }}</a>
+                    {% endfor %}
+                </div>
+            </div>
+            <div class="section-spacer"></div>
+            {% endif %}
+            
+            {% if movie.studios.count() > 0 %}
+            <div class="studios">
+                <h3>Studios</h3>
+                <div class="badges">
+                    {% for studio in movie.studios %}
+                    <a href="{{ url_for('studio.studio_detail', id=studio.id) }}" class="badge">{{ studio.name }}</a>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+            
+            <!-- External links moved under movie poster -->
+        </div>
+    </div>
+    
+    {% if movie.actors.count() > 0 %}
+    <section class="section">
+        <div class="section-header">
+            <h2 class="section-title">Cast</h2>
+        </div>
+        
+        <div class="carousel">
+            <div class="carousel-container">
+                {% for actor in movie.actors %}
+                <div class="carousel-item">
+                    <div class="card">
+                        <a href="{{ url_for('actor.actor_detail', id=actor.id) }}">
+                            <div class="card-img">
+                                {% if actor.profile_path %}
+                                <img src="https://image.tmdb.org/t/p/w500{{ actor.profile_path }}" alt="{{ actor.name }}">
+                                {% else %}
+                                <div class="no-image">
+                                    <i class="fas fa-user"></i>
+                                    <span>No image</span>
+                                </div>
+                                {% endif %}
+                            </div>
+                            <div class="card-body">
+                                <h3 class="card-title">{{ actor.name }}</h3>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            <div class="carousel-buttons">
+                <button class="carousel-button carousel-prev">
+                    <i class="fas fa-chevron-left"></i>
+                </button>
+                <button class="carousel-button carousel-next">
+                    <i class="fas fa-chevron-right"></i>
+                </button>
+            </div>
+        </div>
+    </section>
+    {% endif %}
+    
+    {% if movie.review and movie.review != '(null)' %}
+    <section class="section">
+        <div class="section-header">
+            <h2 class="section-title">Review</h2>
+        </div>
+        
+        <div class="movie-review">
+            <p>{{ movie.review }}</p>
+            {% if movie.review_date %}
+            <p class="review-date">Reviewed on {{ movie.review_date.strftime('%B %d, %Y') }}</p>
+            {% endif %}
+        </div>
+    </section>
+    {% endif %}
+</div>
+
+{% if trailer %}
+<!-- Trailer Modal -->
+<div class="modal" id="trailer-modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>{{ movie.title }} - Trailer</h3>
+            <button class="close-modal">&times;</button>
+        </div>
+        <div class="modal-body">
+            <div class="video-container">
+                <video
+                    id="trailer-video"
+                    class="video-js vjs-default-skin vjs-big-play-centered vjs-fluid"
+                    controls
+                    playsinline
+                ></video>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+{% if trailer %}
+<!-- Video.js core -->
+<script src="https://vjs.zencdn.net/7.20.3/video.min.js"></script>
+<!-- Video.js YouTube plugin -->
+<script src="https://cdn.jsdelivr.net/npm/videojs-youtube@3.0.1/dist/Youtube.min.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    // Initialize video player with correct YouTube source
+    const player = videojs('trailer-video', {
+      techOrder: ['youtube'],
+      sources: [{ 
+        type: 'video/youtube', 
+        src: 'https://www.youtube.com/watch?v={{ trailer.key }}'
+      }],
+      youtube: {
+        modestBranding: true,
+        showinfo: 0,
+        fullscreen: true,
+        iv_load_policy: 3,
+        playsinline: 1
+      },
+      fluid: true,
+      aspectRatio: '16:9',
+      fill: true,
+      responsive: true,
+      controlBar: {
+        pictureInPictureToggle: false
+      }
+    });
+    
+    // Get modal elements
+    const trailerModal = document.getElementById('trailer-modal');
+    const trailerBtn = document.querySelector('.view-trailer-btn');
+    const closeBtn = document.querySelector('.close-modal');
+    
+    // Open modal
+    trailerBtn.addEventListener('click', function(e) {
+      e.preventDefault();
+      trailerModal.classList.add('active');
+    });
+    
+    // Close modal and pause video
+    closeBtn.addEventListener('click', function() {
+      trailerModal.classList.remove('active');
+      player.pause();
+    });
+    
+    // Close modal when clicking outside
+    trailerModal.addEventListener('click', function(e) {
+      if (e.target === trailerModal) {
+        trailerModal.classList.remove('active');
+        player.pause();
+      }
+    });
+    
+    // Close modal on ESC key
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape' && trailerModal.classList.contains('active')) {
+        trailerModal.classList.remove('active');
+        player.pause();
+      }
+    });
+  });
+</script>
+{% endif %}
+{% endblock %}

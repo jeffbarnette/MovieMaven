@@ -1,0 +1,205 @@
+{% extends 'base.html' %}
+
+{% block title %}Search Results{% if query %} for "{{ query }}"{% endif %} - MovieMaven{% endblock %}
+
+{% block content %}
+<div class="search-container">
+    <div class="search-heading">
+        <h1>{% if query %}Search results for <span class="search-query">"{{ query }}"</span>{% else %}Search{% endif %}</h1>
+        {% if total_results > 0 %}
+        <span class="search-results-count">{{ total_results|format_number }} result{% if total_results != 1 %}s{% endif %} found</span>
+        {% endif %}
+    </div>
+
+    {% if total_results > 0 %}
+    <div class="search-categories">
+        <!-- Movies Results -->
+        {% if movies %}
+        <div class="search-category" id="movies-results">
+            <div class="search-category-header">
+                <h2 class="search-category-title">
+                    <i class="fas fa-video"></i> Movies
+                    <span class="search-category-count">({{ movies|length|format_number }})</span>
+                </h2>
+            </div>
+            <div class="search-results-grid">
+                {% for movie in movies %}
+                <a href="{{ url_for('movie.movie_detail', id=movie.id) }}" class="search-result-item">
+                    <div class="search-result-image">
+                        {% if movie.poster_path %}
+                        <img src="https://image.tmdb.org/t/p/w92{{ movie.poster_path }}" alt="{{ movie.title }}">
+                        {% else %}
+                        <i class="fas fa-film"></i>
+                        {% endif %}
+                    </div>
+                    <div class="search-result-info">
+                        <h3 class="search-result-title">{{ movie.title }}{% if movie.release_date %} ({{ movie.release_date.year }}){% endif %}</h3>
+                        <div class="search-result-meta">
+                            {% if movie.tmdb_rating %}
+                            <span class="rating"><i class="fas fa-star"></i> {{ movie.tmdb_rating }}</span>
+                            {% endif %}
+                        </div>
+                        {% if movie.overview %}
+                        <p class="search-result-description">
+                            {{ movie.overview|truncate(120) }}
+                        </p>
+                        {% endif %}
+                    </div>
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Actors Results -->
+        {% if actors %}
+        <div class="search-category" id="actors-results">
+            <div class="search-category-header">
+                <h2 class="search-category-title">
+                    <i class="fas fa-user-alt"></i> Actors
+                    <span class="search-category-count">({{ actors|length|format_number }})</span>
+                </h2>
+            </div>
+            <div class="search-results-grid">
+                {% for actor in actors %}
+                <a href="{{ url_for('actor.actor_detail', id=actor.id) }}" class="search-result-item">
+                    <div class="search-result-image">
+                        {% if actor.profile_path %}
+                        <img src="https://image.tmdb.org/t/p/w92{{ actor.profile_path }}" alt="{{ actor.name }}">
+                        {% else %}
+                        <i class="fas fa-user-alt"></i>
+                        {% endif %}
+                    </div>
+                    <div class="search-result-info">
+                        <h3 class="search-result-title">{{ actor.name }}</h3>
+                        <div class="search-result-meta">
+                            {% if actor.place_of_birth %}
+                            <span>{{ actor.place_of_birth }}</span>
+                            {% endif %}
+                        </div>
+                        {% if actor.biography %}
+                        <p class="search-result-description">
+                            {{ actor.biography|truncate(120) }}
+                        </p>
+                        {% endif %}
+                    </div>
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Directors Results -->
+        {% if directors %}
+        <div class="search-category" id="directors-results">
+            <div class="search-category-header">
+                <h2 class="search-category-title">
+                    <i class="fas fa-bullhorn"></i> Directors
+                    <span class="search-category-count">({{ directors|length|format_number }})</span>
+                </h2>
+            </div>
+            <div class="search-results-grid">
+                {% for director in directors %}
+                <a href="{{ url_for('director.director_detail', id=director.id) }}" class="search-result-item">
+                    <div class="search-result-image">
+                        {% if director.profile_path %}
+                        <img src="https://image.tmdb.org/t/p/w92{{ director.profile_path }}" alt="{{ director.name }}">
+                        {% else %}
+                        <i class="fas fa-bullhorn"></i>
+                        {% endif %}
+                    </div>
+                    <div class="search-result-info">
+                        <h3 class="search-result-title">{{ director.name }}</h3>
+                        <div class="search-result-meta">
+                            {% if director.place_of_birth %}
+                            <span>{{ director.place_of_birth }}</span>
+                            {% endif %}
+                        </div>
+                        {% if director.biography %}
+                        <p class="search-result-description">
+                            {{ director.biography|truncate(120) }}
+                        </p>
+                        {% endif %}
+                    </div>
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Genres Results -->
+        {% if genres %}
+        <div class="search-category" id="genres-results">
+            <div class="search-category-header">
+                <h2 class="search-category-title">
+                    <i class="fas fa-tags"></i> Genres
+                    <span class="search-category-count">({{ genres|length|format_number }})</span>
+                </h2>
+            </div>
+            <div class="search-results-grid">
+                {% for genre in genres %}
+                <a href="{{ url_for('genre.genre_detail', id=genre.id) }}" class="search-result-item">
+                    <div class="search-result-image">
+                        <i class="fas fa-tag"></i>
+                    </div>
+                    <div class="search-result-info">
+                        <h3 class="search-result-title">{{ genre.name }}</h3>
+                        <div class="search-result-meta">
+                            <span>{{ genre.movies.count()|format_number }} movie{% if genre.movies.count() != 1 %}s{% endif %}</span>
+                        </div>
+                    </div>
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Studios Results -->
+        {% if studios %}
+        <div class="search-category" id="studios-results">
+            <div class="search-category-header">
+                <h2 class="search-category-title">
+                    <i class="fas fa-building"></i> Studios
+                    <span class="search-category-count">({{ studios|length|format_number }})</span>
+                </h2>
+            </div>
+            <div class="search-results-grid">
+                {% for studio in studios %}
+                <a href="{{ url_for('studio.studio_detail', id=studio.id) }}" class="search-result-item">
+                    <div class="search-result-image">
+                        {% if studio.logo_path %}
+                        <img src="https://image.tmdb.org/t/p/w92{{ studio.logo_path }}" alt="{{ studio.name }}">
+                        {% else %}
+                        <i class="fas fa-building"></i>
+                        {% endif %}
+                    </div>
+                    <div class="search-result-info">
+                        <h3 class="search-result-title">{{ studio.name }}</h3>
+                        <div class="search-result-meta">
+                            <span>{{ studio.movies.count()|format_number }} movie{% if studio.movies.count() != 1 %}s{% endif %}</span>
+                        </div>
+                    </div>
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+    {% else %}
+    <div class="no-results">
+        {% if query %}
+        <i class="fas fa-search"></i>
+        <h3>No results found for "{{ query }}"</h3>
+        <p>Try checking your spelling or using different keywords.</p>
+        <a href="{{ url_for('main.index') }}" class="btn btn-secondary btn-xs home-link">
+            <i class="fas fa-home"></i> Return to Home
+        </a>
+        {% else %}
+        <i class="fas fa-search"></i>
+        <h3>Enter a search term</h3>
+        <p>Search for movies, actors, directors, genres, or studios using the search box above.</p>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

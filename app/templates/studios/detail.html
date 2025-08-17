@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="studio-detail-page">
+    <div class="back-link">
+        <a href="{{ url_for('studio.list_studios') }}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Back to Studios
+        </a>
+    </div>
+    <div class="studio-header">
+        <h1 class="page-title">
+            {{ studio.name }}
+            <span class="card-count">{{ studio.movies.count() }}</span>
+        </h1>
+        {% if studio.origin_country %}
+        <div class="studio-country">
+            <span class="country-code">{{ studio.origin_country }}</span>
+        </div>
+        {% endif %}
+    </div>
+    
+    {% if movies.items %}
+    <div class="grid movie-grid">
+        {% for movie in movies.items %}
+        <div class="card">
+            <a href="{{ url_for('movie.movie_detail', id=movie.id) }}">
+                <div class="card-img">
+                    {% if movie.poster_path %}
+                    <img src="https://image.tmdb.org/t/p/w500{{ movie.poster_path }}" alt="{{ movie.title }} poster">
+                    {% else %}
+                    <div class="no-poster">
+                        <i class="fas fa-film"></i>
+                        <span>No poster</span>
+                    </div>
+                    {% endif %}
+                </div>
+                <div class="card-body">
+                    <h3 class="card-title">{{ movie.title }}</h3>
+                    <p class="card-text">{{ movie.release_date.year if movie.release_date }}</p>
+                    {% if movie.tmdb_rating %}
+                    <div class="rating">
+                        <i class="fas fa-star"></i> {{ movie.tmdb_rating|round(1) }}
+                    </div>
+                    {% endif %}
+                </div>
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+    
+    <!-- Pagination -->
+    {% if movies.pages > 1 %}
+    <nav aria-label="Page navigation">
+        <ul class="pagination">
+            {% if movies.has_prev %}
+            <li>
+                <a href="{{ url_for('studio.studio_detail', id=studio.id, page=movies.prev_num) }}" aria-label="Previous">
+                    <span aria-hidden="true">&laquo;</span>
+                </a>
+            </li>
+            {% endif %}
+            
+            {% for page_num in movies.iter_pages(left_edge=1, right_edge=1, left_current=1, right_current=2) %}
+                {% if page_num %}
+                    {% if movies.page == page_num %}
+                    <li class="active">
+                        <a href="{{ url_for('studio.studio_detail', id=studio.id, page=page_num) }}">{{ page_num }}</a>
+                    </li>
+                    {% else %}
+                    <li>
+                        <a href="{{ url_for('studio.studio_detail', id=studio.id, page=page_num) }}">{{ page_num }}</a>
+                    </li>
+                    {% endif %}
+                {% else %}
+                <li class="disabled">
+                    <span>…</span>
+                </li>
+                {% endif %}
+            {% endfor %}
+            
+            {% if movies.has_next %}
+            <li>
+                <a href="{{ url_for('studio.studio_detail', id=studio.id, page=movies.next_num) }}" aria-label="Next">
+                    <span aria-hidden="true">&raquo;</span>
+                </a>
+            </li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+    {% else %}
+    <div class="empty-state">
+        <i class="fas fa-film fa-3x"></i>
+        <h2>No movies found for this studio</h2>
+        <p>There are no movies in the collection from "{{ studio.name }}".</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

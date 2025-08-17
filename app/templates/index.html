@@ -1,0 +1,227 @@
+{% extends 'base.html' %}
+
+{% block title %}Home{% endblock %}
+
+{% block content %}
+<div class="home-page">
+    {% if is_empty %}
+    <!-- Welcome Screen for Empty Database -->
+    <div class="welcome-screen">
+        <div class="welcome-content">
+            <div class="welcome-icon">
+                <i class="fas fa-film"></i>
+            </div>
+            <h1>Welcome to MovieMaven</h1>
+            <p>Your personal movie collection manager</p>
+            <div class="welcome-instructions">
+                <h2><i class="fas fa-arrow-circle-right"></i> Getting Started</h2>
+                <p>Your movie collection is currently empty. Here's how to get started:</p>
+                <ol>
+                    <li>Go to <a href="{{ url_for('settings.index') }}">Settings</a> to import your movie collection</li>
+                    <li>You can import from a CSV file or restore from a MovieMaven backup</li>
+                    <li>Or start exploring the movies interface from the <a href="{{ url_for('movie.list_movies') }}">Movies</a> page</li>
+                </ol>
+                <div class="welcome-actions">
+                    <a href="{{ url_for('settings.index') }}" class="btn btn-primary">
+                        <i class="fas fa-cog"></i> Go to Settings
+                    </a>
+                    <a href="{{ url_for('movie.list_movies') }}" class="btn btn-secondary">
+                        <i class="fas fa-video"></i> Browse Movies
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <!-- Movies Section -->
+    <section class="section">
+        <div class="section-header">
+            <h2 class="section-title">
+                <i class="fas fa-video"></i> Movies
+                <span class="card-count">{{ movies_count|format_number }}</span>
+            </h2>
+            <a href="{{ url_for('movie.list_movies') }}" class="section-link">
+                View all <i class="fas fa-arrow-right"></i>
+            </a>
+        </div>
+        
+        <div class="carousel">
+            <div class="carousel-container">
+                {% for movie in latest_movies %}
+                <div class="carousel-item">
+                    <div class="card movie-card">
+                        <a href="{{ url_for('movie.movie_detail', id=movie.id) }}">
+                            <div class="card-img">
+                                {% if movie.poster_path %}
+                                <img src="https://image.tmdb.org/t/p/w500{{ movie.poster_path }}" alt="{{ movie.title }} poster">
+                                {% else %}
+                                <div class="no-poster">
+                                    <i class="fas fa-film"></i>
+                                    <span>No poster</span>
+                                </div>
+                                {% endif %}
+                            </div>
+                            <div class="card-body">
+                                <h3 class="card-title">{{ movie.title }}</h3>
+                                <p class="card-text">{{ movie.release_date.year if movie.release_date }}</p>
+                                <div class="rating-container">
+                                    {% if show_user_rating and movie.tmdb_rating %}
+                                    <div class="rating">
+                                        <i class="fas fa-star"></i> {{ movie.tmdb_rating|round(1) }}
+                                    </div>
+                                    {% endif %}
+                                    {% if show_mpaa_rating and movie.certificate %}
+                                    <div class="mpaa-rating">
+                                        {{ movie.certificate }}
+                                    </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            <div class="carousel-buttons">
+                <button class="carousel-button carousel-prev">
+                    <i class="fas fa-chevron-left"></i>
+                </button>
+                <button class="carousel-button carousel-next">
+                    <i class="fas fa-chevron-right"></i>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Actors Section -->
+    <section class="section">
+        <div class="section-header">
+            <h2 class="section-title">
+                <i class="fas fa-user-alt"></i> Actors
+                <span class="card-count">{{ actors_count|format_number }}</span>
+            </h2>
+            <a href="{{ url_for('actor.list_actors') }}" class="section-link">
+                View all <i class="fas fa-arrow-right"></i>
+            </a>
+        </div>
+        
+        <div class="carousel">
+            <div class="carousel-container">
+                {% for actor in popular_actors %}
+                <div class="carousel-item">
+                    <div class="card actor-card">
+                        <a href="{{ url_for('actor.actor_detail', id=actor.id) }}">
+                            <div class="card-img">
+                                {% if actor.profile_path %}
+                                <img src="https://image.tmdb.org/t/p/w500{{ actor.profile_path }}" alt="{{ actor.name }}">
+                                {% else %}
+                                <div class="no-image">
+                                    <i class="fas fa-user"></i>
+                                    <span>No image</span>
+                                </div>
+                                {% endif %}
+                                <form action="{{ url_for('actor.toggle_favorite', id=actor.id, next=request.path) }}" method="post" class="favorite-form">
+                                    <button type="submit" class="favorite-btn {% if not actor.is_favorite %}hidden{% else %}active{% endif %}" title="{% if actor.is_favorite %}Remove from favorites{% else %}Add to favorites{% endif %}">
+                                        <i class="fas fa-heart"></i>
+                                    </button>
+                                </form>
+                            </div>
+                            <div class="card-body">
+                                <h3 class="card-title">{{ actor.name }}</h3>
+                                <p class="card-text">{{ actor.movies.count()|format_number }} movies</p>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            <div class="carousel-buttons">
+                <button class="carousel-button carousel-prev">
+                    <i class="fas fa-chevron-left"></i>
+                </button>
+                <button class="carousel-button carousel-next">
+                    <i class="fas fa-chevron-right"></i>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Directors Section -->
+    <section class="section">
+        <div class="section-header">
+            <h2 class="section-title">
+                <i class="fas fa-bullhorn"></i> Directors
+                <span class="card-count">{{ directors_count|format_number }}</span>
+            </h2>
+            <a href="{{ url_for('director.list_directors') }}" class="section-link">
+                View all <i class="fas fa-arrow-right"></i>
+            </a>
+        </div>
+        
+        <div class="carousel">
+            <div class="carousel-container">
+                {% for director in popular_directors %}
+                <div class="carousel-item">
+                    <div class="card director-card">
+                        <a href="{{ url_for('director.director_detail', id=director.id) }}">
+                            <div class="card-img">
+                                {% if director.profile_path %}
+                                <img src="https://image.tmdb.org/t/p/w500{{ director.profile_path }}" alt="{{ director.name }}">
+                                {% else %}
+                                <div class="no-image">
+                                    <i class="fas fa-bullhorn"></i>
+                                    <span>No image</span>
+                                </div>
+                                {% endif %}
+                                <form action="{{ url_for('director.toggle_favorite', id=director.id, next=request.path) }}" method="post" class="favorite-form">
+                                    <button type="submit" class="favorite-btn {% if not director.is_favorite %}hidden{% else %}active{% endif %}" title="{% if director.is_favorite %}Remove from favorites{% else %}Add to favorites{% endif %}">
+                                        <i class="fas fa-heart"></i>
+                                    </button>
+                                </form>
+                            </div>
+                            <div class="card-body">
+                                <h3 class="card-title">{{ director.name }}</h3>
+                                <p class="card-text">{{ director.movies.count()|format_number }} movies</p>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            <div class="carousel-buttons">
+                <button class="carousel-button carousel-prev">
+                    <i class="fas fa-chevron-left"></i>
+                </button>
+                <button class="carousel-button carousel-next">
+                    <i class="fas fa-chevron-right"></i>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Genres Section -->
+    <section class="section">
+        <div class="section-header">
+            <h2 class="section-title">
+                <i class="fas fa-tags"></i> Genres
+                <span class="card-count">{{ genres_count|format_number }}</span>
+            </h2>
+            <a href="{{ url_for('genre.list_genres') }}" class="section-link">
+                View all <i class="fas fa-arrow-right"></i>
+            </a>
+        </div>
+        
+        <div class="grid genre-grid">
+            {% for genre in genres %}
+            <div class="genre-card" data-genre="{{ genre.name }}">
+                <a href="{{ url_for('genre.genre_detail', id=genre.id) }}">
+                    {{ genre.name }}
+                    <div class="genre-count">{{ genre.movies.count()|format_number }} movies</div>
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+</div>
+{% endblock %}

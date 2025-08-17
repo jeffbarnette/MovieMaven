@@ -1,0 +1,152 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="settings-page">
+    <h1 class="page-title">
+        <i class="fas fa-cog"></i> Settings
+    </h1>
+    
+    <div class="settings-card locked-settings">
+        <div class="lock-icon">
+            <i class="fas fa-lock"></i>
+        </div>
+        <h2>Settings Protected</h2>
+        <p>Please enter your 6-digit passcode to access settings</p>
+        
+        <div class="passcode-input-container">
+            <input type="password" id="passcode-input" maxlength="6" pattern="\d{6}" placeholder="******" inputmode="numeric">
+            <div class="passcode-error" id="passcode-error"></div>
+            <button id="verify-passcode-btn" class="btn btn-primary">
+                <i class="fas fa-check"></i> Verify
+            </button>
+        </div>
+        
+        <div class="back-link">
+            <a href="{{ url_for('main.index') }}">
+                <i class="fas fa-arrow-left"></i> Back to Home
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const passcodeInput = document.getElementById('passcode-input');
+        const verifyBtn = document.getElementById('verify-passcode-btn');
+        const errorDiv = document.getElementById('passcode-error');
+        
+        // Allow only numbers in passcode field
+        passcodeInput.addEventListener('input', function(e) {
+            this.value = this.value.replace(/[^0-9]/g, '');
+        });
+        
+        // When enter key is pressed in passcode input, trigger verify button
+        passcodeInput.addEventListener('keyup', function(e) {
+            if (e.key === 'Enter') {
+                verifyBtn.click();
+            }
+        });
+        
+        // Verify passcode when button is clicked
+        verifyBtn.addEventListener('click', function() {
+            const passcode = passcodeInput.value;
+            
+            if (!passcode || passcode.length !== 6) {
+                errorDiv.textContent = 'Please enter a 6-digit passcode';
+                return;
+            }
+            
+            // Show loading state
+            verifyBtn.disabled = true;
+            verifyBtn.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> Verifying...';
+            
+            // Send the passcode to the server for verification
+            fetch('{{ url_for("settings.verify_passcode_route") }}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                body: 'passcode=' + passcode
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // Redirect to settings page
+                    window.location.href = '{{ url_for("settings.index") }}';
+                } else {
+                    // Show error message
+                    errorDiv.textContent = data.message || 'Incorrect passcode';
+                    verifyBtn.disabled = false;
+                    verifyBtn.innerHTML = '<i class="fas fa-check"></i> Verify';
+                    passcodeInput.value = '';
+                    passcodeInput.focus();
+                }
+            })
+            .catch(error => {
+                errorDiv.textContent = 'An error occurred. Please try again.';
+                verifyBtn.disabled = false;
+                verifyBtn.innerHTML = '<i class="fas fa-check"></i> Verify';
+            });
+        });
+    });
+</script>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .locked-settings {
+        max-width: 400px;
+        margin: 0 auto;
+        text-align: center;
+    }
+    
+    .lock-icon {
+        font-size: 4rem;
+        margin-bottom: 20px;
+        color: var(--primary-color);
+    }
+    
+    .passcode-input-container {
+        margin: 30px 0;
+    }
+    
+    #passcode-input {
+        padding: 10px;
+        text-align: center;
+        font-size: 1.5rem;
+        letter-spacing: 8px;
+        width: 180px;
+        border-radius: 4px;
+        border: 1px solid var(--border-color);
+        background-color: var(--input-background);
+        color: var(--text-color);
+        margin-bottom: 15px;
+    }
+    
+    .passcode-error {
+        color: #dc3545;
+        min-height: 24px;
+        margin-bottom: 15px;
+    }
+    
+    .back-link {
+        margin-top: 20px;
+    }
+    
+    .back-link a {
+        color: var(--text-color);
+        text-decoration: none;
+        opacity: 0.7;
+        transition: opacity 0.2s ease;
+    }
+    
+    .back-link a:hover {
+        opacity: 1;
+    }
+</style>
+{% endblock %}

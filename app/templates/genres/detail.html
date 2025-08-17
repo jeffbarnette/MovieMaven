@@ -1,0 +1,108 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="genre-detail-page">
+    <div class="back-link">
+        <a href="{{ url_for('genre.list_genres') }}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Back to Genres
+        </a>
+    </div>
+    <div class="list-header">
+        <h1 class="page-title">
+            {{ genre.name }} <span class="count-badge">({{ genre.movies.count()|format_number }})</span>
+        </h1>
+        <div class="sort-dropdown">
+            <select id="movie-sort" class="form-select" onchange="window.location = this.value;">
+                <option value="{{ url_for('genre.genre_detail', id=genre.id, sort='alpha_asc') }}" {% if sort == 'alpha_asc' %}selected{% endif %}>Alphabetically A-Z</option>
+                <option value="{{ url_for('genre.genre_detail', id=genre.id, sort='alpha_desc') }}" {% if sort == 'alpha_desc' %}selected{% endif %}>Alphabetically Z-A</option>
+                <option value="{{ url_for('genre.genre_detail', id=genre.id, sort='rating_desc') }}" {% if sort == 'rating_desc' %}selected{% endif %}>Highest to Lowest Rated</option>
+                <option value="{{ url_for('genre.genre_detail', id=genre.id, sort='rating_asc') }}" {% if sort == 'rating_asc' %}selected{% endif %}>Lowest to Highest Rated</option>
+                <option value="{{ url_for('genre.genre_detail', id=genre.id, sort='date_desc') }}" {% if sort == 'date_desc' %}selected{% endif %}>Newest to Oldest</option>
+                <option value="{{ url_for('genre.genre_detail', id=genre.id, sort='date_asc') }}" {% if sort == 'date_asc' %}selected{% endif %}>Oldest to Newest</option>
+            </select>
+        </div>
+    </div>
+    
+    {% if movies.items %}
+    <div class="grid movie-grid">
+        {% for movie in movies.items %}
+        <div class="card">
+            <a href="{{ url_for('movie.movie_detail', id=movie.id) }}">
+                <div class="card-img">
+                    {% if movie.poster_path %}
+                    <img src="https://image.tmdb.org/t/p/w500{{ movie.poster_path }}" alt="{{ movie.title }} poster">
+                    {% else %}
+                    <div class="no-poster">
+                        <i class="fas fa-film"></i>
+                        <span>No poster</span>
+                    </div>
+                    {% endif %}
+                </div>
+                <div class="card-body">
+                    <h3 class="card-title">{{ movie.title }}</h3>
+                    <p class="card-text">{{ movie.release_date.year if movie.release_date }}</p>
+                    <div class="rating-container">
+                        {% if show_user_rating and movie.tmdb_rating %}
+                        <div class="rating">
+                            <i class="fas fa-star"></i> {{ movie.tmdb_rating|round(1) }}
+                        </div>
+                        {% endif %}
+                        {% if show_mpaa_rating and movie.certificate %}
+                        <div class="mpaa-rating">
+                            {{ movie.certificate }}
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+    
+    <!-- Pagination -->
+    {% if movies.pages > 1 %}
+    <nav aria-label="Page navigation">
+        <ul class="pagination">
+            {% if movies.has_prev %}
+            <li>
+                <a href="{{ url_for('genre.genre_detail', id=genre.id, page=movies.prev_num, sort=sort) }}" aria-label="Previous">
+                    <span aria-hidden="true">&laquo;</span>
+                </a>
+            </li>
+            {% endif %}
+            
+            {% for page_num in movies.iter_pages(left_edge=1, right_edge=1, left_current=1, right_current=2) %}
+                {% if page_num %}
+                <li {% if page_num == movies.page %}class="active"{% endif %}>
+                    <a href="{{ url_for('genre.genre_detail', id=genre.id, page=page_num, sort=sort) }}">
+                        {{ page_num }}
+                    </a>
+                </li>
+                {% else %}
+                <li class="disabled">
+                    <span>...</span>
+                </li>
+                {% endif %}
+            {% endfor %}
+            
+            {% if movies.has_next %}
+            <li>
+                <a href="{{ url_for('genre.genre_detail', id=genre.id, page=movies.next_num, sort=sort) }}" aria-label="Next">
+                    <span aria-hidden="true">&raquo;</span>
+                </a>
+            </li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+    {% else %}
+    <div class="empty-state">
+        <i class="fas fa-film fa-3x"></i>
+        <h2>No movies found in this genre</h2>
+        <p>There are no movies in the "{{ genre.name }}" genre.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

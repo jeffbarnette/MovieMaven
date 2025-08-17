@@ -1,0 +1,207 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ actor.name }}{% endblock %}
+
+{% block content %}
+<div class="actor-detail-page">
+    <div class="back-link">
+        <a href="{{ url_for('actor.list_actors') }}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Back to Actors
+        </a>
+    </div>
+    <div class="actor-detail">
+        <div class="actor-poster">
+            {% if actor.profile_path %}
+            <img src="https://image.tmdb.org/t/p/w500{{ actor.profile_path }}" alt="{{ actor.name }}">
+            {% else %}
+            <div class="no-poster large">
+                <i class="fas fa-user-circle"></i>
+                <span>No Image Available</span>
+            </div>
+            {% endif %}
+        </div>
+        
+        <div class="actor-info">
+            <div class="actor-header">
+                <h1>{{ actor.name }}</h1>
+                <form action="{{ url_for('actor.toggle_favorite', id=actor.id, next=request.path) }}" method="post" class="favorite-form">
+                    <button type="submit" class="detail-favorite-btn {% if actor.is_favorite %}active{% endif %}">
+                        <i class="{% if actor.is_favorite %}fas{% else %}far{% endif %} fa-heart"></i>
+                        <span>{% if actor.is_favorite %}Remove from favorites{% else %}Add to favorites{% endif %}</span>
+                    </button>
+                </form>
+            </div>
+            
+            <div class="movie-meta">
+                {% if actor.birthday %}
+                <div class="movie-meta-item">
+                    <i class="far fa-calendar"></i>
+                    Born: {{ actor.birthday.strftime('%B %d, %Y') }}
+                    {% if not actor.deathday %}
+                        {% set age = ((today - actor.birthday).days / 365.25) | int %}
+                        ({{ age }} years old)
+                    {% endif %}
+                </div>
+                {% endif %}
+                
+                {% if actor.deathday %}
+                <div class="movie-meta-item">
+                    <i class="fas fa-cross"></i>
+                    Died: {{ actor.deathday.strftime('%B %d, %Y') }}
+                    {% if actor.birthday %}
+                        {% set age = ((actor.deathday - actor.birthday).days / 365.25) | int %}
+                        (Age {{ age }})
+                    {% endif %}
+                </div>
+                {% endif %}
+                
+                {% if actor.place_of_birth %}
+                <div class="movie-meta-item">
+                    <i class="fas fa-map-marker-alt"></i>
+                    Born in: {{ actor.place_of_birth }}
+                </div>
+                {% endif %}
+            </div>
+            
+            {% if actor.biography %}
+            <div class="movie-overview">
+                <h3>Biography</h3>
+                <p>{{ actor.biography }}</p>
+            </div>
+            {% endif %}
+            
+            {% if actor.tmdb_id %}
+            <div class="external-links">
+                <a href="https://www.themoviedb.org/person/{{ actor.tmdb_id }}" class="btn btn-outline" target="_blank">
+                    <i class="fas fa-external-link-alt"></i> View on TMDB
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    
+    {% if actor.movies.count() > 0 %}
+    <section class="section">
+        <div class="section-header">
+            <h2 class="section-title">Movies in Collection <span class="count-badge">({{ actor.movies.count() }})</span></h2>
+        </div>
+        
+        <div class="grid movie-grid">
+            {% for movie in actor.movies %}
+            <div class="card">
+                <a href="{{ url_for('movie.movie_detail', id=movie.id) }}">
+                    <div class="card-img">
+                        {% if movie.poster_path %}
+                        <img src="https://image.tmdb.org/t/p/w500{{ movie.poster_path }}" alt="{{ movie.title }} poster">
+                        {% else %}
+                        <div class="no-poster">
+                            <i class="fas fa-film"></i>
+                            <span>No poster</span>
+                        </div>
+                        {% endif %}
+                    </div>
+                    <div class="card-body">
+                        <h3 class="card-title">{{ movie.title }}</h3>
+                        <p class="card-text">{{ movie.release_date.year if movie.release_date }}</p>
+                    </div>
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+    
+    {% if actor.filmography and actor.filmography.cast %}
+    <section class="section">
+        <div class="section-header">
+            <h2 class="section-title">Complete Filmography <span class="count-badge">({{ actor.filmography.cast|length }})</span></h2>
+            <div class="sort-dropdown">
+                <select id="filmography-sort" class="form-select">
+                    <option value="asc" selected>Oldest to Newest</option>
+                    <option value="desc">Newest to Oldest</option>
+                </select>
+            </div>
+        </div>
+        
+        <div class="filmography-list" id="filmography-container">
+            {% for film in actor.filmography.cast|sort(attribute='release_date') %}
+            <div class="filmography-item" data-release-date="{{ film.release_date or '0000' }}" data-film-id="{{ film.id }}">
+                <div class="filmography-left">
+                    <div class="film-number-container">
+                        <div class="film-number">{{ loop.index }}</div>
+                        {% if film.release_date %}
+                        <div class="film-year">{{ film.release_date[:4] }}</div>
+                        {% endif %}
+                    </div>
+                    <div class="filmography-poster">
+                        {% if film.poster_path %}
+                        <img src="https://image.tmdb.org/t/p/w92{{ film.poster_path }}" alt="{{ film.title }} poster">
+                        {% else %}
+                        <div class="no-poster-small">
+                            <i class="fas fa-film"></i>
+                        </div>
+                        {% endif %}
+                    </div>
+                    <div class="filmography-info">
+                        <h4>{{ film.title }}</h4>
+                        <p>
+                            {% if film.character %}
+                            as {{ film.character }}
+                            {% endif %}
+                        </p>
+                    </div>
+                </div>
+                {% if film.id is defined and film.id|int in collection_movie_tmdb_ids %}
+                <div class="collection-indicator">
+                    <i class="fas fa-check-circle"></i>
+                    <span>In Collection</span>
+                </div>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const sortSelect = document.getElementById('filmography-sort');
+        if (sortSelect) {
+            sortSelect.addEventListener('change', function() {
+                sortFilmography(this.value);
+            });
+        }
+    });
+    
+    function sortFilmography(order) {
+        const container = document.getElementById('filmography-container');
+        const items = Array.from(container.querySelectorAll('.filmography-item'));
+        
+        items.sort(function(a, b) {
+            const dateA = a.dataset.releaseDate;
+            const dateB = b.dataset.releaseDate;
+            
+            if (order === 'asc') {
+                return dateA.localeCompare(dateB);
+            } else {
+                return dateB.localeCompare(dateA);
+            }
+        });
+        
+        // Clear container
+        while (container.firstChild) {
+            container.removeChild(container.firstChild);
+        }
+        
+        // Update film numbers and append sorted items
+        items.forEach(function(item, index) {
+            const filmNumber = item.querySelector('.film-number');
+            filmNumber.textContent = (index + 1);
+            container.appendChild(item);
+        });
+    }
+</script>
+{% endblock %}

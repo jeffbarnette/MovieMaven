@@ -1,0 +1,1021 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="settings-page">
+    <h1 class="page-title">
+        <i class="fas fa-cog"></i> Settings
+    </h1>
+    
+    <!-- Theme Settings Section -->
+    <section class="section">
+        <h2 class="section-title">Appearance</h2>
+        <div class="settings-card">
+            <div class="setting-row">
+                <div class="setting-toggle">
+                    <!-- Theme Toggle -->
+                    <label class="switch">
+                        <input type="checkbox" id="theme-toggle" {% if theme == 'dark' %}checked{% endif %}>
+                        <span class="slider round"></span>
+                    </label>
+                    <span class="setting-label">Use Dark Mode</span>
+                </div>
+            </div>
+            
+            <div class="setting-row">
+                <div class="setting-toggle">
+                    <!-- Show User Rating Toggle -->
+                    <label class="switch">
+                        <input type="checkbox" id="show-user-rating-toggle" {% if show_user_rating == 'true' %}checked{% endif %}>
+                        <span class="slider round"></span>
+                    </label>
+                    <span class="setting-label">Show User Rating on Movie Cards</span>
+                </div>
+            </div>
+            
+            <div class="setting-row">
+                <div class="setting-toggle">
+                    <!-- Show MPAA Rating Toggle -->
+                    <label class="switch">
+                        <input type="checkbox" id="show-mpaa-rating-toggle" {% if show_mpaa_rating == 'true' %}checked{% endif %}>
+                        <span class="slider round"></span>
+                    </label>
+                    <span class="setting-label">Show MPAA Rating on Movie Cards</span>
+                </div>
+            </div>
+            <p class="settings-description">
+                Customize the appearance of your MovieMaven interface. Toggle between light and dark mode, and control which ratings appear on movie cards. Your preferences will be saved for future visits.
+            </p>
+        </div>
+    </section>
+    
+    <!-- Security Settings Section -->
+    <section class="section">
+        <h2 class="section-title">Security</h2>
+        <div class="settings-card">
+            <div class="setting-row">
+                <div class="setting-toggle">
+                    <label class="switch">
+                        <input type="checkbox" id="passcode-switch" {% if use_passcode %}checked{% endif %}>
+                        <span class="slider"></span>
+                    </label>
+                    <span class="setting-label">Passcode Protection</span>
+                    {% if use_passcode %}
+                    <small class="passcode-hint">(<i>To remove passcode, toggle off this setting</i>)</small>
+                    {% endif %}
+                </div>
+                {% if use_passcode %}
+                <button id="change-passcode-btn" class="btn btn-secondary btn-sm">
+                    <i class="fas fa-key"></i> Change Passcode
+                </button>
+                {% endif %}
+            </div>
+            <p class="settings-description">
+                Protect the settings page with a 6-digit passcode. When enabled, you'll need to enter the passcode to view or change settings.
+            </p>
+        </div>
+    </section>
+    
+    <!-- Import/Export Section -->
+    <section class="section import-export-section">
+        <h2 class="section-title">Data Management</h2>
+        
+        <!-- Import Section -->
+        <div class="settings-card">
+            <h3><i class="fas fa-file-import"></i> Import Data</h3>
+            <p class="settings-description">
+                Import your movie collection from a CSV file. The file should contain columns for movie title, 
+                release date, director, and other metadata.
+            </p>
+            <form id="import-form" action="{{ url_for('settings.import_data') }}" method="POST" enctype="multipart/form-data">
+                <div class="form-group mb-15">
+                    <label for="import-type">Import Type:</label>
+                    <select id="import-type" name="import_type" class="form-select">
+                        <option value="source_data" selected>Source Data (CSV)</option>
+                        <option value="backup">MovieMaven Backup (ZIP)</option>
+                    </select>
+                </div>
+                <div class="form-group file-input-group" id="source-data-container">
+                    <label for="csv-file" class="file-label">Choose CSV file...</label>
+                    <input type="file" id="csv-file" name="csv_file" accept=".csv" class="file-input">
+                </div>
+                <div class="form-group file-input-group" id="backup-container" style="display: none;">
+                    <label for="zip-file" class="file-label">Choose Backup ZIP file...</label>
+                    <input type="file" id="zip-file" name="zip_file" accept=".zip" class="file-input">
+                </div>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-upload"></i> Import
+                </button>
+            </form>
+            <div class="import-tips">
+                <h4>Example CSV format:</h4>
+                <pre>Title,Release Date,Director,IMDb ID
+"The Shawshank Redemption","1994-09-23","Frank Darabont","tt0111161"
+"The Godfather","1972-03-24","Francis Ford Coppola","tt0068646"</pre>
+            </div>
+        </div>
+        
+        <!-- Export Section -->
+        <div class="settings-card">
+            <h3><i class="fas fa-file-export"></i> Export Data</h3>
+            <p class="settings-description">
+                Export your movie collection to a CSV file that can be used with spreadsheet software or 
+                imported back into MovieMaven later.
+            </p>
+            <div class="export-options">
+                <a href="{{ url_for('settings.export_data') }}" id="export-button" class="btn btn-primary">
+                    <i class="fas fa-download"></i> Export Movies to CSV
+                </a>
+                <a href="{{ url_for('settings.backup_data') }}" id="backup-button" class="btn btn-primary">
+                    <i class="fas fa-archive"></i> Full Backup (ZIP)
+                </a>
+                <div class="export-note">
+                    <small><i class="fas fa-info-circle"></i> Full backup includes all movies, actors, genres, studios, and settings.</small>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Reset Database Section -->
+        <div class="settings-card danger-zone">
+            <h3><i class="fas fa-exclamation-triangle"></i> Reset Database</h3>
+            <p class="settings-description">
+                Reset the entire database. This will erase all your movies, actors, genres, studios, and settings.
+                This action cannot be undone.
+            </p>
+            <button id="reset-database-btn" class="btn btn-danger">
+                <i class="fas fa-trash"></i> Reset Database
+            </button>
+        </div>
+    </section>
+    
+    <!-- About Section -->
+    <section class="section">
+        <h2 class="section-title">About MovieMaven</h2>
+        <div class="settings-card">
+            <div class="about-content">
+                <p>
+                    MovieMaven is a movie collection management application that helps you organize and display your 
+                    film library in an attractive, minimalist interface.
+                </p>
+                <p>
+                    Features include:
+                </p>
+                <ul>
+                    <li>Beautiful cover art display</li>
+                    <li>Detailed movie information</li>
+                    <li>Browse by actor, director, genre, or studio</li>
+                    <li>Full-text search across all movies and metadata</li>
+                    <li>Password-protected settings page</li>
+                    <li>Light and dark modes</li>
+                    <li>Import/export functionality with backup options</li>
+                </ul>
+                <p>
+                    Data provided by <a href="https://www.themoviedb.org" target="_blank" class="tmdb-link">The Movie Database (TMDB)</a>.
+                </p>
+            </div>
+        </div>
+    </section>
+</div>
+
+<!-- Set Passcode Modal -->
+<div id="set-passcode-modal" class="modal">
+    <div class="modal-content passcode-modal">
+        <span class="close">&times;</span>
+        <h2><i class="fas fa-key"></i> Set Passcode</h2>
+        <p>Please enter a 6-digit passcode to protect your settings.</p>
+        
+        <div class="passcode-container">
+            <div class="passcode-input-group">
+                <label>Enter Passcode:</label>
+                <input type="password" id="new-passcode" maxlength="6" pattern="\d{6}" placeholder="******" inputmode="numeric">
+            </div>
+            <div class="passcode-input-group">
+                <label>Confirm Passcode:</label>
+                <input type="password" id="confirm-passcode" maxlength="6" pattern="\d{6}" placeholder="******" inputmode="numeric">
+            </div>
+            <div class="passcode-error" id="set-passcode-error"></div>
+        </div>
+        
+        <div class="modal-actions">
+            <button id="cancel-set-passcode" class="btn btn-secondary">
+                <i class="fas fa-times"></i> Cancel
+            </button>
+            <button id="submit-passcode" class="btn btn-primary">
+                <i class="fas fa-check"></i> Set Passcode
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Change Passcode Modal -->
+<div id="change-passcode-modal" class="modal">
+    <div class="modal-content passcode-modal">
+        <span class="close">&times;</span>
+        <h2><i class="fas fa-key"></i> Change Passcode</h2>
+        <p>Please enter a new 6-digit passcode.</p>
+        
+        <div class="passcode-container">
+            <div class="passcode-input-group">
+                <label>New Passcode:</label>
+                <input type="password" id="change-new-passcode" maxlength="6" pattern="\d{6}" placeholder="******" inputmode="numeric">
+            </div>
+            <div class="passcode-input-group">
+                <label>Confirm New Passcode:</label>
+                <input type="password" id="change-confirm-passcode" maxlength="6" pattern="\d{6}" placeholder="******" inputmode="numeric">
+            </div>
+            <div class="passcode-error" id="change-passcode-error"></div>
+        </div>
+        
+        <div class="modal-actions">
+            <button id="cancel-change-passcode" class="btn btn-secondary">
+                <i class="fas fa-times"></i> Cancel
+            </button>
+            <button id="submit-change-passcode" class="btn btn-primary">
+                <i class="fas fa-check"></i> Update Passcode
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Reset Database Confirmation Modal -->
+<div id="reset-modal" class="modal">
+    <div class="modal-content">
+        <span class="close">&times;</span>
+        <h2><i class="fas fa-exclamation-triangle"></i> Warning</h2>
+        <p>Are you sure you want to reset the database? This will:</p>
+        <ul>
+            <li>Delete ALL movies from your collection</li>
+            <li>Remove all actors, genres, and studios</li>
+            <li>Reset all settings to default values</li>
+        </ul>
+        <p class="warning-text">This action cannot be undone!</p>
+        
+        <div class="modal-actions">
+            <button id="cancel-reset" class="btn btn-secondary">
+                <i class="fas fa-times"></i> Cancel
+            </button>
+            <form action="{{ url_for('settings.reset_database') }}" method="POST">
+                <button type="submit" class="btn btn-danger">
+                    <i class="fas fa-trash"></i> Yes, Reset Database
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Theme toggle
+        const themeToggle = document.getElementById('theme-toggle');
+        
+        // Rating toggles
+        const userRatingToggle = document.getElementById('show-user-rating-toggle');
+        const mpaaRatingToggle = document.getElementById('show-mpaa-rating-toggle');
+        
+        // Passcode protection elements
+        const passcodeSwitch = document.getElementById('passcode-switch');
+        const setPasscodeModal = document.getElementById('set-passcode-modal');
+        const changePasscodeModal = document.getElementById('change-passcode-modal');
+        const changePasscodeBtn = document.getElementById('change-passcode-btn');
+        
+        // Passcode inputs
+        const newPasscodeInput = document.getElementById('new-passcode');
+        const confirmPasscodeInput = document.getElementById('confirm-passcode');
+        const changeNewPasscodeInput = document.getElementById('change-new-passcode');
+        const changeConfirmPasscodeInput = document.getElementById('change-confirm-passcode');
+        
+        // Passcode error messages
+        const setPasscodeError = document.getElementById('set-passcode-error');
+        const changePasscodeError = document.getElementById('change-passcode-error');
+        
+        // Passcode modal buttons
+        const submitPasscodeBtn = document.getElementById('submit-passcode');
+        const cancelSetPasscodeBtn = document.getElementById('cancel-set-passcode');
+        const submitChangePasscodeBtn = document.getElementById('submit-change-passcode');
+        const cancelChangePasscodeBtn = document.getElementById('cancel-change-passcode');
+        
+        // Configure passcode inputs to only accept digits
+        const passcodeInputs = [newPasscodeInput, confirmPasscodeInput, changeNewPasscodeInput, changeConfirmPasscodeInput];
+        passcodeInputs.forEach(input => {
+            if (input) {
+                input.addEventListener('input', function(e) {
+                    this.value = this.value.replace(/[^0-9]/g, '');
+                });
+            }
+        });
+        
+        // Event listeners for theme toggle
+        if (themeToggle) {
+            themeToggle.addEventListener('change', function() {
+                const theme = this.checked ? 'dark' : 'light';
+                fetch('{{ url_for("settings.update_theme") }}', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    },
+                    body: 'theme=' + theme
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        // Show success message
+                        showToast('Theme updated', 'success');
+                        
+                        // Apply theme immediately
+                        document.documentElement.setAttribute('data-theme', theme);
+                    }
+                })
+                .catch(error => {
+                    showToast('Failed to update theme', 'error');
+                });
+            });
+        }
+        
+        // Event listener for user rating toggle
+        if (userRatingToggle) {
+            userRatingToggle.addEventListener('change', function() {
+                const show = this.checked;
+                fetch('{{ url_for("settings.toggle_user_rating") }}', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    },
+                    body: 'show=' + (show ? 'true' : 'false')
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        showToast('User rating display preference updated', 'success');
+                    }
+                })
+                .catch(error => {
+                    showToast('Failed to update preference', 'error');
+                });
+            });
+        }
+        
+        // Event listener for MPAA rating toggle
+        if (mpaaRatingToggle) {
+            mpaaRatingToggle.addEventListener('change', function() {
+                const show = this.checked;
+                fetch('{{ url_for("settings.toggle_mpaa_rating") }}', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    },
+                    body: 'show=' + (show ? 'true' : 'false')
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        showToast('MPAA rating display preference updated', 'success');
+                    }
+                })
+                .catch(error => {
+                    showToast('Failed to update preference', 'error');
+                });
+            });
+        }
+        
+        // Passcode switch functionality
+        if (passcodeSwitch) {
+            passcodeSwitch.addEventListener('change', function() {
+                if (this.checked) {
+                    // Show set passcode modal
+                    setPasscodeModal.style.display = 'block';
+                    newPasscodeInput.focus();
+                    setPasscodeError.textContent = '';
+                } else {
+                    // Disable passcode protection
+                    disablePasscode();
+                }
+            });
+        }
+        
+        // Handle change passcode button
+        if (changePasscodeBtn) {
+            changePasscodeBtn.addEventListener('click', function() {
+                changePasscodeModal.style.display = 'block';
+                changeNewPasscodeInput.focus();
+                changePasscodeError.textContent = '';
+            });
+        }
+        
+        // Cancel set passcode
+        if (cancelSetPasscodeBtn) {
+            cancelSetPasscodeBtn.addEventListener('click', function() {
+                setPasscodeModal.style.display = 'none';
+                passcodeSwitch.checked = false;
+            });
+        }
+        
+        // Cancel change passcode
+        if (cancelChangePasscodeBtn) {
+            cancelChangePasscodeBtn.addEventListener('click', function() {
+                changePasscodeModal.style.display = 'none';
+            });
+        }
+        
+        // Submit new passcode
+        if (submitPasscodeBtn) {
+            submitPasscodeBtn.addEventListener('click', function() {
+                setNewPasscode();
+            });
+            
+            // Also submit on enter key in confirm field
+            if (confirmPasscodeInput) {
+                confirmPasscodeInput.addEventListener('keyup', function(e) {
+                    if (e.key === 'Enter') {
+                        setNewPasscode();
+                    }
+                });
+            }
+        }
+        
+        // Submit change passcode
+        if (submitChangePasscodeBtn) {
+            submitChangePasscodeBtn.addEventListener('click', function() {
+                changePasscode();
+            });
+            
+            // Also submit on enter key in confirm field
+            if (changeConfirmPasscodeInput) {
+                changeConfirmPasscodeInput.addEventListener('keyup', function(e) {
+                    if (e.key === 'Enter') {
+                        changePasscode();
+                    }
+                });
+            }
+        }
+        
+        // Close modal buttons
+        document.querySelectorAll('.modal .close').forEach(closeBtn => {
+            closeBtn.addEventListener('click', function() {
+                this.closest('.modal').style.display = 'none';
+                
+                // If closing set passcode modal, uncheck the switch
+                if (this.closest('.modal').id === 'set-passcode-modal') {
+                    if (passcodeSwitch) passcodeSwitch.checked = false;
+                }
+            });
+        });
+        
+        // Close modal when clicking outside
+        window.addEventListener('click', function(event) {
+            document.querySelectorAll('.modal').forEach(modal => {
+                if (event.target === modal) {
+                    modal.style.display = 'none';
+                    
+                    // If closing set passcode modal, uncheck the switch
+                    if (modal.id === 'set-passcode-modal') {
+                        if (passcodeSwitch) passcodeSwitch.checked = false;
+                    }
+                }
+            });
+        });
+        
+        // Function to set new passcode
+        function setNewPasscode() {
+            const newPasscode = newPasscodeInput.value;
+            const confirmPasscode = confirmPasscodeInput.value;
+            
+            // Validate passcodes
+            if (!newPasscode || newPasscode.length !== 6 || !/^\d{6}$/.test(newPasscode)) {
+                setPasscodeError.textContent = 'Please enter a valid 6-digit passcode';
+                return;
+            }
+            
+            if (newPasscode !== confirmPasscode) {
+                setPasscodeError.textContent = 'Passcodes do not match';
+                return;
+            }
+            
+            // Show loading state
+            submitPasscodeBtn.disabled = true;
+            submitPasscodeBtn.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> Setting...';
+            
+            // Send the passcode to the server
+            fetch('{{ url_for("settings.toggle_passcode") }}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                body: 'enable=true&passcode=' + newPasscode
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // Close modal and reset inputs
+                    setPasscodeModal.style.display = 'none';
+                    newPasscodeInput.value = '';
+                    confirmPasscodeInput.value = '';
+                    setPasscodeError.textContent = '';
+                    
+                    // Show success message
+                    showToast('Passcode protection enabled', 'success');
+                    
+                    // Delay reload to allow toast to be visible
+                    setTimeout(() => {
+                        location.reload();
+                    }, 1500);
+                } else {
+                    // Show error message
+                    setPasscodeError.textContent = data.message || 'Failed to set passcode';
+                }
+                
+                // Reset button
+                submitPasscodeBtn.disabled = false;
+                submitPasscodeBtn.innerHTML = '<i class="fas fa-check"></i> Set Passcode';
+            })
+            .catch(error => {
+                setPasscodeError.textContent = 'An error occurred. Please try again.';
+                submitPasscodeBtn.disabled = false;
+                submitPasscodeBtn.innerHTML = '<i class="fas fa-check"></i> Set Passcode';
+            });
+        }
+        
+        // Function to change existing passcode
+        function changePasscode() {
+            const newPasscode = changeNewPasscodeInput.value;
+            const confirmPasscode = changeConfirmPasscodeInput.value;
+            
+            // Validate passcodes
+            if (!newPasscode || newPasscode.length !== 6 || !/^\d{6}$/.test(newPasscode)) {
+                changePasscodeError.textContent = 'Please enter a valid 6-digit passcode';
+                return;
+            }
+            
+            if (newPasscode !== confirmPasscode) {
+                changePasscodeError.textContent = 'Passcodes do not match';
+                return;
+            }
+            
+            // Show loading state
+            submitChangePasscodeBtn.disabled = true;
+            submitChangePasscodeBtn.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> Updating...';
+            
+            // Send the new passcode to the server
+            fetch('{{ url_for("settings.toggle_passcode") }}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                body: 'enable=true&passcode=' + newPasscode
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // Close modal and reset inputs
+                    changePasscodeModal.style.display = 'none';
+                    changeNewPasscodeInput.value = '';
+                    changeConfirmPasscodeInput.value = '';
+                    changePasscodeError.textContent = '';
+                    
+                    // Show success message
+                    showToast('Passcode updated successfully', 'success');
+                    
+                    // Delay reload to ensure toast is visible
+                    setTimeout(() => {
+                        location.reload();
+                    }, 1500);
+                } else {
+                    // Show error message
+                    changePasscodeError.textContent = data.message || 'Failed to update passcode';
+                }
+                
+                // Reset button
+                submitChangePasscodeBtn.disabled = false;
+                submitChangePasscodeBtn.innerHTML = '<i class="fas fa-check"></i> Update Passcode';
+            })
+            .catch(error => {
+                changePasscodeError.textContent = 'An error occurred. Please try again.';
+                submitChangePasscodeBtn.disabled = false;
+                submitChangePasscodeBtn.innerHTML = '<i class="fas fa-check"></i> Update Passcode';
+            });
+        }
+        
+        // Function to disable passcode protection
+        function disablePasscode() {
+            fetch('{{ url_for("settings.toggle_passcode") }}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                body: 'enable=false'
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // Show success message
+                    showToast('Passcode protection disabled', 'success');
+                    
+                    // Delay reload to allow toast to be visible
+                    setTimeout(() => {
+                        location.reload();
+                    }, 1500);
+                } else {
+                    // Show error and reset switch
+                    showToast('Failed to disable passcode protection', 'error');
+                    passcodeSwitch.checked = true;
+                }
+            })
+            .catch(error => {
+                showToast('An error occurred', 'error');
+                passcodeSwitch.checked = true;
+            });
+        }
+        
+        // Helper function to show toast notifications
+        function showToast(message, type) {
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.innerHTML = `
+                <div class="toast-content">
+                    <i class="fas ${type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle'}"></i>
+                    <span>${message}</span>
+                </div>
+            `;
+            
+            document.body.appendChild(toast);
+            
+            // Show toast
+            setTimeout(() => {
+                toast.classList.add('show');
+            }, 100);
+            
+            // Hide and remove toast after 3 seconds
+            setTimeout(() => {
+                toast.classList.remove('show');
+                setTimeout(() => {
+                    document.body.removeChild(toast);
+                }, 300);
+            }, 3000);
+        }
+        
+        // Get the modal
+        var modal = document.getElementById('reset-modal');
+        
+        // Get the button that opens the modal
+        var btn = document.getElementById('reset-database-btn');
+        
+        // Get the elements that close the modal
+        var closeBtn = modal.querySelector('.close');
+        var cancelBtn = document.getElementById('cancel-reset');
+        
+        // Import type dropdown logic
+        var importTypeDropdown = document.getElementById('import-type');
+        var sourceDataContainer = document.getElementById('source-data-container');
+        var backupContainer = document.getElementById('backup-container');
+        
+        if (importTypeDropdown && sourceDataContainer && backupContainer) {
+            importTypeDropdown.addEventListener('change', function() {
+                if (this.value === 'source_data') {
+                    sourceDataContainer.style.display = 'block';
+                    backupContainer.style.display = 'none';
+                    document.getElementById('csv-file').required = true;
+                    document.getElementById('zip-file').required = false;
+                } else if (this.value === 'backup') {
+                    sourceDataContainer.style.display = 'none';
+                    backupContainer.style.display = 'block';
+                    document.getElementById('csv-file').required = false;
+                    document.getElementById('zip-file').required = true;
+                }
+            });
+        }
+        
+        // When the user clicks the button, open the modal
+        btn.onclick = function() {
+            modal.style.display = 'block';
+        }
+        
+        // When the user clicks on <span> (x), close the modal
+        closeBtn.onclick = function() {
+            modal.style.display = 'none';
+        }
+        
+        // When the user clicks on Cancel, close the modal
+        cancelBtn.onclick = function() {
+            modal.style.display = 'none';
+        }
+        
+        // When the user clicks anywhere outside of the modal, close it
+        window.onclick = function(event) {
+            if (event.target == modal) {
+                modal.style.display = 'none';
+            }
+        }
+    });
+</script>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Setting row with toggle and action button */
+    .setting-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 15px;
+    }
+    
+    .setting-toggle {
+        display: flex;
+        align-items: center;
+    }
+    
+    .setting-label {
+        margin-left: 10px;
+        font-weight: 500;
+    }
+    
+    /* Passcode styling */
+    .passcode-container {
+        margin: 30px 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+    
+    .passcode-input-group {
+        margin-bottom: 20px;
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+    
+    .passcode-input-group label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 500;
+        text-align: center;
+    }
+    
+    .passcode-input-group input {
+        padding: 12px;
+        border-radius: 6px;
+        border: 1px solid var(--border-color);
+        background-color: var(--input-background);
+        color: var(--text-color);
+        width: 180px;
+        text-align: center;
+        letter-spacing: 6px;
+        font-size: 1.3rem;
+        transition: border-color 0.3s, box-shadow 0.3s;
+    }
+    
+    .passcode-input-group input:focus {
+        outline: none;
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 2px rgba(var(--primary-color-rgb), 0.25);
+    }
+    
+    .passcode-error {
+        color: #dc3545;
+        min-height: 24px;
+        font-size: 0.95rem;
+        margin-top: 10px;
+        text-align: center;
+        font-weight: 500;
+    }
+    
+    /* Toast notifications */
+    .toast {
+        position: fixed;
+        bottom: 20px;
+        right: 20px;
+        background-color: var(--card-background);
+        border-radius: 4px;
+        padding: 15px;
+        box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+        transform: translateY(100px);
+        opacity: 0;
+        transition: transform 0.3s, opacity 0.3s;
+        z-index: 1100;
+        max-width: 300px;
+    }
+    
+    .toast.show {
+        transform: translateY(0);
+        opacity: 1;
+    }
+    
+    .toast-content {
+        display: flex;
+        align-items: center;
+    }
+    
+    .toast-content i {
+        margin-right: 10px;
+        font-size: 1.2rem;
+    }
+    
+    .toast.success i {
+        color: #28a745;
+    }
+    
+    .toast.error i {
+        color: #dc3545;
+    }
+    
+    .settings-card {
+        background-color: var(--card-background);
+        border-radius: 8px;
+        padding: 20px;
+        margin-bottom: 20px;
+        box-shadow: var(--card-shadow);
+    }
+    
+    .settings-description {
+        margin-bottom: 20px;
+        opacity: 0.8;
+    }
+    
+    .file-input-group {
+        position: relative;
+        margin-bottom: 20px;
+    }
+    
+    .file-input {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        opacity: 0;
+        cursor: pointer;
+    }
+    
+    .file-label {
+        display: inline-block;
+        padding: 8px 16px;
+        border: 1px dashed var(--border-color);
+        border-radius: 4px;
+        background-color: var(--background-color);
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+    
+    .file-input:hover + .file-label,
+    .file-input:focus + .file-label {
+        border-color: var(--primary-color);
+        color: var(--primary-color);
+    }
+    
+    .import-tips {
+        margin-top: 20px;
+        padding: 15px;
+        background-color: var(--background-color);
+        border-radius: 4px;
+        font-size: 0.9rem;
+    }
+    
+    .import-tips pre {
+        overflow-x: auto;
+        white-space: pre-wrap;
+        font-size: 0.8rem;
+        padding: 10px;
+        background-color: var(--card-background);
+        border-radius: 4px;
+    }
+    
+    .export-options {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        align-items: flex-start;
+    }
+    
+    .export-note {
+        width: 100%;
+        margin-top: 8px;
+        color: var(--text-muted);
+    }
+    
+    .mb-15 {
+        margin-bottom: 15px;
+    }
+    
+    .about-content {
+        line-height: 1.6;
+    }
+    
+    .about-content ul {
+        margin-left: 20px;
+        margin-bottom: 15px;
+    }
+    
+    /* Danger Zone Styles */
+    .danger-zone {
+        border-left: 4px solid #dc3545;
+    }
+    
+    .danger-zone h3 {
+        color: #dc3545;
+    }
+    
+    .btn-danger {
+        background-color: #dc3545;
+        color: white;
+    }
+    
+    .btn-danger:hover {
+        background-color: #c82333;
+    }
+    
+    /* Modal Styles */
+    .modal {
+        display: none;
+        position: fixed;
+        z-index: 1000;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        overflow: auto;
+        background-color: rgba(0, 0, 0, 0.5);
+    }
+    
+    .modal-content {
+        background-color: var(--card-background);
+        margin: 10% auto;
+        padding: 25px;
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        width: 80%;
+        max-width: 600px;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+    }
+    
+    /* Narrower modal for passcode entry */
+    .passcode-modal {
+        max-width: 450px;
+        padding: 30px;
+        text-align: center;
+    }
+    
+    .passcode-modal h2 {
+        margin-bottom: 15px;
+    }
+    
+    .passcode-modal p {
+        margin-bottom: 5px;
+        color: var(--text-secondary);
+    }
+    
+    .modal-content ul {
+        margin-left: 20px;
+        padding-left: 15px;
+        margin-top: 10px;
+        margin-bottom: 15px;
+    }
+    
+    .close {
+        position: absolute;
+        right: 15px;
+        top: 10px;
+        color: var(--text-color);
+        font-size: 28px;
+        font-weight: bold;
+        cursor: pointer;
+    }
+    
+    .close:hover {
+        color: var(--primary-color);
+    }
+    
+    .warning-text {
+        color: #dc3545;
+        font-weight: bold;
+        margin: 15px 0;
+    }
+    
+    .modal-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+        margin-top: 20px;
+    }
+    
+    /* TMDB Link styling */
+    .tmdb-link {
+        text-decoration: none;
+        font-weight: bold;
+        color: var(--text-color);
+        transition: color 0.2s ease;
+    }
+    
+    .tmdb-link:hover {
+        color: var(--primary-color);
+    }
+</style>
+{% endblock %}

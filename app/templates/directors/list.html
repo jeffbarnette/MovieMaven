@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="directors-list-page">
+    <div class="section-header">
+        <h1 class="page-title">{{ title }} <span class="count-badge">({{ total_count|format_number }})</span></h1>
+        <div>
+            {% if show_favorites %}
+                <a href="{{ url_for('director.list_directors') }}" class="btn btn-outline"><i class="fas fa-bullhorn"></i> Show All Directors</a>
+            {% else %}
+                <a href="{{ url_for('director.list_directors', favorites='true') }}" class="btn btn-outline"><i class="fas fa-heart"></i> Show Only Favorites</a>
+            {% endif %}
+        </div>
+    </div>
+    {% if directors.items %}
+    <div class="grid director-grid">
+        {% for director in directors.items %}
+        <div class="card director-card">
+            <a href="{{ url_for('director.director_detail', id=director.id) }}">
+                <div class="card-img">
+                    {% if director.profile_path %}
+                    <img src="https://image.tmdb.org/t/p/w500{{ director.profile_path }}" alt="{{ director.name }}">
+                    {% else %}
+                    <div class="no-image">
+                        <i class="fas fa-bullhorn"></i>
+                        <span>No Image Available</span>
+                    </div>
+                    {% endif %}
+                    <form action="{{ url_for('director.toggle_favorite', id=director.id, next=request.path) }}" method="post" class="favorite-form">
+                        <button type="submit" class="favorite-btn {% if not director.is_favorite %}hidden{% else %}active{% endif %}" title="{% if director.is_favorite %}Remove from favorites{% else %}Add to favorites{% endif %}">
+                            <i class="fas fa-heart"></i>
+                        </button>
+                    </form>
+                </div>
+                <div class="card-body">
+                    <h3 class="card-title">{{ director.name }}</h3>
+                    <p class="card-text">{{ director.movies.count()|format_number }} movies</p>
+                </div>
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+    
+    <!-- Pagination -->
+    {% if directors.pages > 1 %}
+    <nav aria-label="Page navigation">
+        <ul class="pagination">
+            {% if directors.has_prev %}
+            <li>
+                <a href="{{ url_for('director.list_directors', page=directors.prev_num) }}" aria-label="Previous">
+                    <span aria-hidden="true">&laquo;</span>
+                </a>
+            </li>
+            {% endif %}
+            
+            {% for page_num in directors.iter_pages(left_edge=1, right_edge=1, left_current=1, right_current=2) %}
+                {% if page_num %}
+                    {% if directors.page == page_num %}
+                    <li class="active">
+                        <a href="{{ url_for('director.list_directors', page=page_num) }}">{{ page_num }}</a>
+                    </li>
+                    {% else %}
+                    <li>
+                        <a href="{{ url_for('director.list_directors', page=page_num) }}">{{ page_num }}</a>
+                    </li>
+                    {% endif %}
+                {% else %}
+                <li class="disabled">
+                    <span>…</span>
+                </li>
+                {% endif %}
+            {% endfor %}
+            
+            {% if directors.has_next %}
+            <li>
+                <a href="{{ url_for('director.list_directors', page=directors.next_num) }}" aria-label="Next">
+                    <span aria-hidden="true">&raquo;</span>
+                </a>
+            </li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+    {% else %}
+    <div class="empty-state">
+        <i class="fas fa-bullhorn fa-3x"></i>
+        {% if show_favorites %}
+            <h2>No Favorite Directors Found</h2>
+            <p>You haven't marked any directors as favorites yet. Browse directors and click the heart icon to add favorites.</p>
+            <a href="{{ url_for('director.list_directors') }}" class="btn btn-primary">
+                <i class="fas fa-bullhorn"></i> Show All Directors
+            </a>
+        {% else %}
+            <h2>No Directors Found</h2>
+            <p>There are no directors in your collection. Import movies from the Settings page.</p>
+            <div class="text-center">
+                <a href="{{ url_for('settings.index') }}" class="btn btn-primary">
+                    <i class="fas fa-cog"></i> Go to Settings
+                </a>
+            </div>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

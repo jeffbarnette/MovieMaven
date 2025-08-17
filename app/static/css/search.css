@@ -1,0 +1,274 @@
+/* Search Styles for MovieMaven */
+
+/* Navbar search container */
+.navbar-search {
+  flex: 1;
+  max-width: 600px;
+  margin: 0 20px;
+}
+
+.search-form {
+  display: flex;
+  position: relative;
+  width: 100%;
+}
+
+.search-input {
+  width: 100%;
+  padding: 10px 40px 10px 15px;
+  border: none;
+  border-radius: 20px;
+  background-color: rgba(255, 255, 255, 0.15);
+  color: var(--navbar-text);
+  font-size: 0.95rem;
+  transition: background-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.search-input::placeholder {
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.search-input:focus {
+  outline: none;
+  background-color: rgba(255, 255, 255, 0.2);
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.2);
+}
+
+.search-button {
+  position: absolute;
+  right: 5px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  color: var(--navbar-text);
+  cursor: pointer;
+  padding: 5px 10px;
+  opacity: 0.8;
+  transition: opacity 0.2s ease;
+}
+
+.search-button:hover {
+  opacity: 1;
+}
+
+/* Mobile search toggle button - only visible on small screens */
+.mobile-search-toggle {
+  display: none;
+  background: none;
+  border: none;
+  color: var(--navbar-text);
+  font-size: 1.2rem;
+  cursor: pointer;
+  padding: 5px;
+  margin-right: 10px;
+}
+
+/* Search results styles */
+.search-heading {
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.search-heading h1 {
+  margin: 0;
+  font-size: 1.8rem;
+}
+
+.search-query {
+  font-weight: normal;
+  font-style: italic;
+  color: var(--primary-color);
+}
+
+.search-results-count {
+  font-size: 1rem;
+  color: var(--text-secondary);
+  font-weight: normal;
+}
+
+.search-categories {
+  margin-bottom: 30px;
+}
+
+.search-category {
+  margin-bottom: 40px;
+}
+
+.search-category-header {
+  display: flex;
+  align-items: center;
+  margin-bottom: 15px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.search-category-title {
+  margin: 0;
+  font-size: 1.4rem;
+  display: flex;
+  align-items: center;
+}
+
+.search-category-title i {
+  margin-right: 10px;
+  color: var(--primary-color);
+}
+
+.search-category-count {
+  margin-left: 10px;
+  font-size: 1rem;
+  font-weight: normal;
+  color: var(--text-secondary);
+}
+
+.search-result-item {
+  display: flex;
+  margin-bottom: 15px;
+  padding: 15px;
+  background-color: var(--card-background);
+  border-radius: 8px;
+  box-shadow: var(--card-shadow);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  text-decoration: none;
+  color: var(--text-color);
+}
+
+.search-result-item:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+}
+
+.search-result-image {
+  width: 60px;
+  height: 90px;
+  border-radius: 4px;
+  overflow: hidden;
+  margin-right: 15px;
+  flex-shrink: 0;
+  background-color: var(--placeholder-bg);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.search-result-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.search-result-image i {
+  font-size: 1.5rem;
+  color: var(--placeholder-icon);
+}
+
+.search-result-info {
+  flex: 1;
+}
+
+.search-result-title {
+  margin: 0 0 5px 0;
+  font-weight: 600;
+  font-size: 1.1rem;
+}
+
+.search-result-meta {
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+  margin-bottom: 5px;
+}
+
+.no-results {
+  padding: 30px;
+  text-align: center;
+  background-color: var(--card-background);
+  border-radius: 8px;
+  box-shadow: var(--card-shadow);
+}
+
+.no-results i {
+  font-size: 3rem;
+  color: var(--text-secondary);
+  opacity: 0.5;
+  margin-bottom: 15px;
+  display: block;
+}
+
+.no-results h3 {
+  margin-bottom: 10px;
+  font-size: 1.5rem;
+}
+
+.no-results p {
+  color: var(--text-secondary);
+  margin-bottom: 20px;
+  max-width: 500px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* Responsive styles */
+@media (max-width: 991px) {
+  .navbar-search {
+    max-width: 300px;
+    margin: 0 10px;
+  }
+}
+
+@media (max-width: 768px) {
+  /* Hide default search on mobile */
+  .navbar-search {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background-color: var(--navbar-background);
+    padding: 10px;
+    box-shadow: 0 5px 10px rgba(0, 0, 0, 0.1);
+    z-index: 100;
+    max-width: 100%;
+    margin: 0;
+  }
+  
+  /* Make search form full width on mobile when expanded */
+  .navbar-search.active {
+    display: block;
+  }
+
+  .search-form {
+    width: 100%;
+  }
+  
+  /* Show the mobile search toggle button */
+  .mobile-search-toggle {
+    display: block;
+  }
+  
+  /* Adjustments for search results on mobile */
+  .search-heading {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  
+  .search-results-count {
+    margin-top: 10px;
+  }
+  
+  .search-result-item {
+    padding: 10px;
+  }
+  
+  .search-result-image {
+    width: 50px;
+    height: 75px;
+    margin-right: 10px;
+  }
+  
+  .search-result-title {
+    font-size: 1rem;
+  }
+}

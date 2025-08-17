@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="genres-list-page">
+    <div class="section-header">
+        <h1 class="page-title">{{ title }} <span class="count-badge">({{ total_count|format_number }})</span></h1>
+    </div>
+    
+    {% if genres %}
+    <div class="grid genre-grid">
+        {% for genre in genres %}
+        <div class="genre-card" data-genre="{{ genre.name }}">
+            <a href="{{ url_for('genre.genre_detail', id=genre.id) }}">
+                {{ genre.name }}
+                <div class="genre-count">{{ genre.movies.count()|format_number }} movies</div>
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <i class="fas fa-tags fa-3x"></i>
+        <h2>No Genres Found</h2>
+        <p>There are no genres in your collection. Import movies from the Settings page to populate genres automatically.</p>
+        <div class="text-center">
+            <a href="{{ url_for('settings.index') }}" class="btn btn-primary">
+                <i class="fas fa-cog"></i> Go to Settings
+            </a>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="actors-list-page">
+    <div class="section-header">
+        <h1 class="page-title">{{ title }} <span class="count-badge">({{ total_count|format_number }})</span></h1>
+        <div>
+            {% if show_favorites %}
+                <a href="{{ url_for('actor.list_actors') }}" class="btn btn-outline"><i class="fas fa-users"></i> Show All Actors</a>
+            {% else %}
+                <a href="{{ url_for('actor.list_actors', favorites='true') }}" class="btn btn-outline"><i class="fas fa-heart"></i> Show Only Favorites</a>
+            {% endif %}
+        </div>
+    </div>
+    {% if actors.items %}
+    <div class="grid actor-grid">
+        {% for actor in actors.items %}
+        <div class="card actor-card">
+            <a href="{{ url_for('actor.actor_detail', id=actor.id) }}">
+                <div class="card-img">
+                    {% if actor.profile_path %}
+                    <img src="https://image.tmdb.org/t/p/w500{{ actor.profile_path }}" alt="{{ actor.name }}">
+                    {% else %}
+                    <div class="no-image">
+                        <i class="fas fa-user-circle"></i>
+                        <span>No Image Available</span>
+                    </div>
+                    {% endif %}
+                    <form action="{{ url_for('actor.toggle_favorite', id=actor.id, next=request.path) }}" method="post" class="favorite-form">
+                        <button type="submit" class="favorite-btn {% if not actor.is_favorite %}hidden{% else %}active{% endif %}" title="{% if actor.is_favorite %}Remove from favorites{% else %}Add to favorites{% endif %}">
+                            <i class="fas fa-heart"></i>
+                        </button>
+                    </form>
+                </div>
+                <div class="card-body">
+                    <h3 class="card-title">{{ actor.name }}</h3>
+                    <p class="card-text">{{ actor.movies.count()|format_number }} movies</p>
+                </div>
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+    
+    <!-- Pagination -->
+    {% if actors.pages > 1 %}
+    <nav aria-label="Page navigation">
+        <ul class="pagination">
+            {% if actors.has_prev %}
+            <li>
+                <a href="{{ url_for('actor.list_actors', page=actors.prev_num) }}" aria-label="Previous">
+                    <span aria-hidden="true">&laquo;</span>
+                </a>
+            </li>
+            {% endif %}
+            
+            {% for page_num in actors.iter_pages(left_edge=1, right_edge=1, left_current=1, right_current=2) %}
+                {% if page_num %}
+                    {% if actors.page == page_num %}
+                    <li class="active">
+                        <a href="{{ url_for('actor.list_actors', page=page_num) }}">{{ page_num }}</a>
+                    </li>
+                    {% else %}
+                    <li>
+                        <a href="{{ url_for('actor.list_actors', page=page_num) }}">{{ page_num }}</a>
+                    </li>
+                    {% endif %}
+                {% else %}
+                <li class="disabled">
+                    <span>…</span>
+                </li>
+                {% endif %}
+            {% endfor %}
+            
+            {% if actors.has_next %}
+            <li>
+                <a href="{{ url_for('actor.list_actors', page=actors.next_num) }}" aria-label="Next">
+                    <span aria-hidden="true">&raquo;</span>
+                </a>
+            </li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+    {% else %}
+    <div class="empty-state">
+        <i class="fas fa-user-alt fa-3x"></i>
+        {% if show_favorites %}
+            <h2>No Favorite Actors Found</h2>
+            <p>You haven't marked any actors as favorites yet. Browse actors and click the heart icon to add favorites.</p>
+            <a href="{{ url_for('actor.list_actors') }}" class="btn btn-primary">
+                <i class="fas fa-users"></i> Show All Actors
+            </a>
+        {% else %}
+            <h2>No Actors Found</h2>
+            <p>There are no actors in your collection. Import movies from the Settings page.</p>
+            <div class="text-center">
+                <a href="{{ url_for('settings.index') }}" class="btn btn-primary">
+                    <i class="fas fa-cog"></i> Go to Settings
+                </a>
+            </div>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
