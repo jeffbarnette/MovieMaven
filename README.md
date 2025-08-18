@@ -455,4 +455,4 @@ These commands help resolve issues where a movie's data (cast, details, etc.) do
 
 ## License
 
-This project is licensed under the MIT License - see the LICENSE file for details.
+This project is licensed under the MIT License - see the [LICENSE](LICENSE.md) file for details.
